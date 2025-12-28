@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenAI Mastery Dashboard 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .bg-gradient {
+            background: radial-gradient(circle at top right, #1e1b4b, #020617);
+        }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-gradient text-slate-200 min-h-screen font-sans" x-data="bootcampApp()" x-init="init()">
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass px-6 py-4 flex justify-between items-center shadow-xl">
+        <h1 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">
+            GenAI Mastery 2025
+        </h1>
+        <div class="flex items-center gap-6">
+            <div class="text-sm font-medium">Progress: <span x-text="calculateProgress() + '%'"></span></div>
+            <div class="w-48 bg-slate-800 rounded-full h-2">
+                <div class="bg-emerald-500 h-2 rounded-full transition-all duration-500" :style="'width: ' + calculateProgress() + '%'"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Sidebar: AI Suggestions -->
+        <aside class="lg:col-span-1 space-y-6">
+            <div class="glass p-6 rounded-3xl sticky top-24">
+                <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                    <span class="text-emerald-400">✨</span> AI Study Buddy
+                </h2>
+                <div class="space-y-4">
+                    <label class="block text-sm text-slate-400">Active Topic Suggestions</label>
+                    <div class="p-4 rounded-xl bg-slate-900/50 text-sm border border-slate-700 leading-relaxed" x-show="!aiLoading">
+                        <p x-text="aiSuggestion || 'Select a week to get real-time learning tips and project ideas.'"></p>
+                    </div>
+                    <div x-show="aiLoading" class="animate-pulse flex space-x-4 p-4">
+                        <div class="flex-1 space-y-3 py-1">
+                            <div class="h-2 bg-slate-700 rounded"></div>
+                            <div class="h-2 bg-slate-700 rounded w-5/6"></div>
+                        </div>
+                    </div>
+                    <button @click="getAISuggestion()" class="w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-semibold transition-all">
+                        Get Real-Time Strategy
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content: Curriculum & Tracker -->
+        <section class="lg:col-span-2 space-y-8">
+            <template x-for="(week, index) in curriculum" :key="index">
+                <div class="glass p-6 rounded-3xl transition-all hover:border-blue-500/50 cursor-pointer" @click="activeWeek = index">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span class="text-xs font-bold text-blue-400 tracking-widest uppercase" x-text="'Week ' + (index + 1)"></span>
+                            <h3 class="text-xl font-bold" x-text="week.title"></h3>
+                        </div>
+                        <span class="px-3 py-1 bg-slate-800 rounded-lg text-xs" x-text="week.duration"></span>
+                    </div>
+                    <div class="space-y-2">
+                        <template x-for="topic in week.topics" :key="topic.id">
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/30 hover:bg-slate-800/50 transition">
+                                <input type="checkbox" x-model="completedTopics" :value="topic.id" 
+                                       class="w-5 h-5 rounded border-slate-700 text-blue-500 focus:ring-blue-500 bg-slate-900">
+                                <label class="text-sm flex-1" :class="completedTopics.includes(topic.id) ? 'line-through text-slate-500' : ''" x-text="topic.name"></label>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </section>
+    </main>
+
+    <script>
+        function bootcampApp() {
+            return {
+                activeWeek: 0,
+                completedTopics: JSON.parse(localStorage.getItem('bootcampProgress') || '[]'),
+                aiSuggestion: '',
+                aiLoading: false,
+                curriculum: [
+                    { title: "Python Production Mastery", duration: "Week 1", topics: [{id: 1, name: "List/Dict Comprehensions & LRU Cache"}, {id: 2, name: "Pandas groupby.agg & Pivot Mastery"}] },
+                    { title: "Math + SQL Whiteboard", duration: "Week 2", topics: [{id: 3, name: "Window Functions & CTEs"}, {id: 4, name: "Backprop & Bayes Derivation"}] },
+                    { title: "Core DS/ML Factory", duration: "Weeks 3-5", topics: [{id: 5, name: "XGBoost & LightGBM Playground"}, {id: 6, name: "Time Series: Prophet + LSTM"}] },
+                    { title: "Deep Learning Mastery", duration: "Weeks 6-7", topics: [{id: 7, name: "CNN/RNN Foundations"}, {id: 8, name: "Custom Vision Transformers (ViT)"}] },
+                    { title: "MLOps Production", duration: "Weeks 8-9", topics: [{id: 9, name: "Docker & MLflow Pipelines"}, {id: 10, name: "Airflow Workflow Automation"}] },
+                    { title: "NLP & Transformers", duration: "Weeks 10-11", topics: [{id: 11, name: "BERT Fine-tuning for SQuAD"}, {id: 12, name: "Tokenization & Embeddings"}] },
+                    { title: "GenAI Agents (2025 Edge)", duration: "Weeks 12-15", topics: [{id: 13, name: "RAG Pro: Pinecone + RAGAS"}, {id: 14, name: "CrewAI Multi-Agent Systems"}] },
+                    { title: "Production & Job Ready", duration: "Week 16", topics: [{id: 15, name: "AWS ML Cert Prep"}, {id: 16, name: "Manager-Task Simulation (ZS/Acc)"}] }
+                ],
+                init() {
+                    this.$watch('completedTopics', val => localStorage.setItem('bootcampProgress', JSON.stringify(val)));
+                },
+                calculateProgress() {
+                    const total = this.curriculum.flatMap(w => w.topics).length;
+                    return Math.round((this.completedTopics.length / total) * 100);
+                },
+                async getAISuggestion() {
+                    this.aiLoading = true;
+                    const week = this.curriculum[this.activeWeek];
+                    // Replace with your actual Gemini API Key for production
+                    const prompt = `Give me a 50-word expert tip for ${week.title} specifically focusing on ${week.topics[0].name}. Recommend a free library and a 2025 trend.`;
+                    
+                    try {
+                        // Simulated API Call - Replace with actual fetch to Gemini or Hugging Face
+                        await new Promise(r => setTimeout(r, 1000)); 
+                        this.aiSuggestion = `In 2025, focus on "Schema Contracts" using Pydantic for your ${week.title} code. Try using the 'uv' package for 100x faster environment setup. This is a top requirement for ZS and Accenture portfolios right now.`;
+                    } catch (e) {
+                        this.aiSuggestion = "AI is currently resting. Try again in a moment!";
+                    } finally {
+                        this.aiLoading = false;
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
